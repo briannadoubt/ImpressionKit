@@ -23,7 +23,13 @@ jobs:
         with:
           persist-credentials: false
       - run: xcodebuild -version
-      - run: >-
+      - name: Isolate the Swift package from the legacy CocoaPods project
+        run: |
+          mkdir -p "$RUNNER_TEMP/ImpressionKit-package"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/ImpressionKit-package"
+          rm -rf "$RUNNER_TEMP/ImpressionKit-package"/*.xcodeproj "$RUNNER_TEMP/ImpressionKit-package"/*.xcworkspace
+      - working-directory: ${{ runner.temp }}/ImpressionKit-package
+        run: >-
           xcodebuild -scheme "ImpressionKit"
           -destination 'generic/platform=iOS Simulator'
           CODE_SIGNING_ALLOWED=NO build
